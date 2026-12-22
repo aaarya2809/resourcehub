@@ -1,5 +1,9 @@
 # Phase 2 API
 
+Exhausting the registration limit leaves login available, and exhausting the login limit leaves registration available. See the [registration regression checks](TESTING.md#registration-limit-verification).
+
+Each IP gets five registration attempts per 15 minutes per server process. All requests reaching the registration route count, including successes, validation errors and duplicates. Login has a separate limit of five failures per 15 minutes. Further attempts return HTTP 429 with `{"success":false,"message":"Too many attempts"}`.
+
 Development base URL is http://localhost:5001/api. GET /health remains public and reports liveness independently of database availability.
 
 Use credentials on browser requests. POST requests require the exact CLIENT_URL Origin, X-ResourceHub-Request set to 1 and Content-Type application/json. Send only the fields listed below.

@@ -62,3 +62,10 @@ Added /.code0/ to .gitignore for local task state. Kept the existing development
 - Rechecked Git formatting and ignore rules. Both private environment files are ignored and untracked. Reviewed tracked changes and untracked source, tests, examples and documentation. Found no live credentials or unrelated generated files. Sample passwords occur in tests.
 - Reran both linters, the client build and seven mocked client tests successfully. Server tests recorded 8 passes, 3 HTTP failures and 5 skips because loopback binding returned EPERM. All three npm audits failed at registry DNS resolution.
 - Recorded registration abuse risks in [limitations](KNOWN_LIMITATIONS.md). The administrator guard has a mocked client test, but live denial for a regular user remains unchecked and the server role integration test was skipped. See [testing](TESTING.md) for remaining checks.
+
+## Phase 2 registration limit — 2026-12-22
+
+- Added a separate five-attempt registration allowance per IP per 15 minutes before validation. Successful registrations count. Login still counts failures only. Duplicate emails still return 409 and can reveal membership.
+- Added tests for the sixth request and independent counters in both directions. Server lint passed. Vitest with environment file loading disabled recorded 8 passes, 3 failures and 6 skips on both the initial run and elevated retry. Local socket binding failed with `EPERM` before the auth suites could run.
+- The developer overcame the sandbox localhost restriction by running the suite independently on a MacBook. All 17 tests in 5 files passed in 3.32 seconds, including both rate limits, authentication, authorization, sessions, health and application tests. Successful and invalid registrations counted independently of login.
+- Local backend production and frontend audits reported zero vulnerabilities. The full backend audit reported two moderate development dependency vulnerabilities involving nodemon and minimatch. The developer confirmed Git diff formatting passed and both private environment files were ignored.

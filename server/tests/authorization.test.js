@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest'
+import { beforeEach, test, expect } from 'vitest'
 import request from 'supertest'
 import jwt from 'jsonwebtoken'
 import { isolatedSuite } from './helpers.js'
@@ -12,8 +12,9 @@ import cookieParser from 'cookie-parser'
 
 const suite = isolatedSuite()
 suite.auth.secure = true
-const app = createApp(suite)
-const post = path => request(app).post('/api/auth/' + path)
+let app
+beforeEach(() => { app = createApp(suite) })
+const post = (path, target = app) => request(target).post('/api/auth/' + path)
   .set('Origin', suite.origin).set('X-ResourceHub-Request', '1')
 const login = { email: 'Member@example.org', password: 'sample password' }
 const account = { ...login, name: 'Member' }
@@ -24,7 +25,7 @@ test('rejects unsafe writes and invalid credentials', async () => {
   await post('login').type('form').send(login).expect(415)
   for (const extra of [{ role: 'admin' }, { passwordHash: 'x' }, { x: 1 }, { password: 'short' },
     { password: '界'.repeat(25) }, { email: 'broken' }]) {
-    const res = await post('register').send({ ...account, ...extra }).expect(400)
+    const res = await post('register', createApp(suite)).send({ ...account, ...extra }).expect(400)
     expect(JSON.stringify(res.body)).not.toContain(login.password)
   }
 })
@@ -59,8 +60,18 @@ test('profile, secure cookie, current roles, invalid sessions and logout', async
   expect(cleared.headers['set-cookie'][0]).toMatch(/resourcehub=;.*1970/)
 })
 
+test('counts successful and invalid registrations independently of login', async () => {
+  const member = { ...account, email: 'limited@example.org' }
+  await post('register').send(member).expect(201)
+  await post('register').send(member).expect(409)
+  for (let i = 0; i < 3; i++) await post('register').send({}).expect(400)
+  await post('register').send({}).expect(429, { success: false, message: 'Too many attempts' })
+  await post('login').send({ email: member.email, password: member.password }).expect(200)
+})
+
 test('limits failed attempts', async () => {
   const attempt = () => post('login').send({ ...login, password: 'incorrect' })
   for (let i = 0; i < 5; i++) await attempt().expect(401, { success: false, message: 'Authentication failed' })
   await attempt().expect(429)
+  await post('register').send({}).expect(400)
 })

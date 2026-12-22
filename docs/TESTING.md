@@ -17,7 +17,13 @@ npm --prefix client audit
 
 Database tests start mongodb-memory-server on loopback, verify the generated address and random database name, and close only their connection and instance. Never replace this with an Atlas connection. Client tests mock the API.
 
-## Results on 2026-12-22
+## Independent MacBook verification on 2026-12-22
+
+The developer ran the backend suite locally to overcome the sandbox's localhost restriction. All 17 tests across 5 files passed in 3.32 seconds, including registration and login throttling, authentication, authorization, sessions, health and application tests. Successful and invalid registrations counted independently of login attempts.
+
+The developer reported zero vulnerabilities in the backend production and frontend audits. The full backend audit reported two moderate development dependency vulnerabilities involving nodemon and minimatch. Git diff formatting passed and Git ignored both private environment files.
+
+## Earlier Phase 2 results on 2026-12-22
 
 | Check | Evidence |
 | --- | --- |
@@ -27,9 +33,21 @@ Database tests start mongodb-memory-server on loopback, verify the generated add
 | Git | Developer and reviewer confirmed formatting and ignore rules. Neither private .env path is tracked. |
 | Client | 7/7 mocked tests passed. ESLint and production build passed. |
 | Server | ESLint passed. Of 16 tests, 8 passed, 3 HTTP tests failed at socket setup and 5 database tests were skipped after fixture startup failed. Loopback binding returned `EPERM`. |
-| Dependency audits | All three commands failed with registry DNS error `ENOTFOUND`. Current counts are unknown. |
+| Dependency audits | All three sandbox commands failed with registry DNS error `ENOTFOUND`. See the independent results above. |
 
-Rerun the server suite with local ports available and the audits with registry access. Dashboard access alone does not establish that a regular account is denied administrator access.
+Dashboard access alone does not establish that a regular account is denied administrator access.
+
+## Registration limit verification
+
+Run from the checkout root with loopback access and environment file loading disabled.
+
+```sh
+cd server && node --input-type=module -e "import { startVitest } from 'vitest/node'; await startVitest('test', [], { run: true }, { envDir: false })"
+```
+
+The authorization suite checks that one signup, one duplicate and three invalid requests exhaust the registration allowance. The sixth request should return 429 while login still succeeds. After five failed logins and a blocked sixth login, invalid registration should still return 400.
+
+The sandbox run and elevated retry each recorded 8 passes, 3 HTTP setup failures and 6 skips. Loopback binding failed with `EPERM`. The registration assertions passed on the developer's MacBook.
 
 ## Remaining manual checks
 
