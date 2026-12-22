@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+body {
+  background: radial-gradient(ellipse at top right, #dbeafe, transparent 60%), #f8fafc;
+  color: #0f172a;
+}
