@@ -40,3 +40,25 @@
 - Verified the installed path with `npm --prefix server ls minimatch --all`. Nodemon 3.1.14 uses minimatch 10.2.6. ESLint uses a separate minimatch 3.1.5. The finding counts come from the developer's local audit.
 - The developer confirmed Atlas connectivity and HTTP 200 from `GET /api/health` with the database connected. Rechecked both private environment paths with `git check-ignore` without opening either file.
 - The previous local backend result (6/6) and mocked frontend result (2/2) remain the last reported suite results. No new post-fix suite results were supplied. The health check confirms connectivity only.
+
+## Phase 2 baseline — 2026-12-22
+
+Developer verified on MacBook in VS Code that server tests passed 6/6, server lint passed, client tests passed 2/2 and Vite built 1743 modules in 743 ms. Git diff formatting passed and both private env paths were ignored. Developer confirmed push of 7e0fbcc and reviewed server/package.json with mongodb-memory-server ^12.1.0 added for development and existing direct versions unchanged.
+
+CodeZero server run hit localhost EPERM (3 passed, 3 blocked). Client ESLint passed. Git diff --check was clean and git check-ignore matched both env files. The local .code0/tasks work item is machine-specific.
+
+## Phase 2 implementation — 2026-12-22
+
+Added /.code0/ to .gitignore for local task state. Kept the existing development dependency changes. Added isolated MongoDB fixtures, auth configuration, model, manual seed, registration, JWT session and role middleware, client session restoration, forms and guarded dashboards. No private files accessed, real seed, Atlas tests, commits or pushes.
+
+- npm --prefix client test passed 7/7 after correcting password toggle wording and jsdom toast checks. Client lint passed. Vite built 1772 modules in 861 ms.
+- npm --prefix server run lint passed. A validation regression found by the new tests was fixed with explicit string field checks. npm --prefix server test finished with 8 passed, 3 failed at localhost listen EPERM and 5 skipped because mongodb-memory-server could not bind. Elevated execution also encountered EPERM. No external database fallback.
+- Server production, full server and client audits returned ENOTFOUND registry.npmjs.org even after retries. Prior counts are historical.
+- Full local server suite, refreshed audits and manual browser verification remain pending. See TESTING.md.
+
+## Phase 2 review — 2026-12-22
+
+- The developer confirmed frontend and backend communication, Atlas connectivity, the registered user's name on the regular dashboard, administrator account setup and access to the admin dashboard. These observations supersede the corresponding pending items above.
+- Rechecked Git formatting and ignore rules. Both private environment files are ignored and untracked. Reviewed tracked changes and untracked source, tests, examples and documentation. Found no live credentials or unrelated generated files. Sample passwords occur in tests.
+- Reran both linters, the client build and seven mocked client tests successfully. Server tests recorded 8 passes, 3 HTTP failures and 5 skips because loopback binding returned EPERM. All three npm audits failed at registry DNS resolution.
+- Recorded registration abuse risks in [limitations](KNOWN_LIMITATIONS.md). The administrator guard has a mocked client test, but live denial for a regular user remains unchecked and the server role integration test was skipped. See [testing](TESTING.md) for remaining checks.

@@ -7,9 +7,9 @@ import { connectDatabase, disconnectDatabase } from '../src/config/db.js'
 dotenv.config({ quiet: true })
 let server
 try {
-  const { origin, uri } = readConfig(process.env)
+  const { origin, uri, auth } = readConfig(process.env)
   const database = await connectDatabase(uri)
-  server = createApp({ origin, database }).listen(0, '127.0.0.1')
+  server = createApp({ origin, database, auth }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/health')
   const { data } = await response.json()

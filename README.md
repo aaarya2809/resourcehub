@@ -2,7 +2,9 @@
 
 Smart Resource Booking and Management System · Frigga Cloud internship assessment
 
-Phase 1 provides a React welcome screen and an Express health API. Booking and authentication are future work.
+Phase 2 adds registration, cookie sessions and role-based dashboards. The welcome screen and health API remain public. Booking is future work.
+
+See [API](docs/API.md), [testing](docs/TESTING.md) and [limitations](docs/KNOWN_LIMITATIONS.md).
 
 ## Local setup
 
@@ -15,7 +17,11 @@ cp -n client/.env.example client/.env
 cp -n server/.env.example server/.env
 ```
 
-The copy commands preserve existing files on macOS. For a database-backed startup, configure Atlas below before starting Express. For a UI-only connectivity check, leave MONGODB_URI blank in a fresh development setup.
+The copy commands preserve existing files on macOS. Before starting Express, generate a private key locally with `openssl rand -hex 32`. Store the 64 hexadecimal characters only in server/.env as JWT_SECRET. Never paste the output into chat or logs. Set JWT_EXPIRES_IN=1h or a shorter positive duration using s, m or h. Both startup and check:health require signing settings. Keep existing private values intact. In development a blank MONGODB_URI allows health checks but database operations return 503.
+
+### Manual administrator setup
+
+Only an authorized operator should run this against an explicitly selected database. Verify the target privately. Set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD in the private server environment for this invocation only. Use a new email and a unique password meeting the API requirements. Run `npm --prefix server run seed:admin` once and remove the seed-only settings. Existing accounts cannot be promoted or overwritten. Never use the seed command in automated tests.
 
 Start Express in terminal 1.
 
@@ -31,7 +37,7 @@ npm --prefix client run dev
 
 Open http://localhost:5173. The React page uses Axios to check GET http://localhost:5001/api/health on load and when you click **Check again**. Try stopping and restarting Express to verify recovery. Check the layout at mobile and desktop widths.
 
-Development defaults work without environment files. Existing overrides take precedence. To use the defaults, set only `PORT=5001` in server/.env and `VITE_API_URL=http://localhost:5001/api` in client/.env if needed. Keep other settings intact. CLIENT_URL must match the exact browser origin without a trailing slash. Restart both processes after edits. VITE variables are public.
+Defaults are PORT=5001 and VITE_API_URL=http://localhost:5001/api. CLIENT_URL must match the exact browser origin without a trailing slash. Restart both processes after edits. VITE variables are public.
 
 ## MongoDB Atlas
 
@@ -53,15 +59,21 @@ npm --prefix client run build
 
 Supertest and check:health require permission to open temporary local ports. The latter starts its own listener. Run these commands in a normal local terminal if a sandbox blocks them.
 
+## Phase 2 results — 2026-12-22
+
+The developer confirmed frontend-to-backend connectivity and a successful MongoDB Atlas connection. The regular dashboard displayed the registered user's name. The administrator account was configured and the admin dashboard opened successfully. Git formatting passed and both private environment files are ignored and untracked.
+
+All seven mocked client tests, both linters and the client build passed. Local port restrictions blocked part of the server suite, and registry DNS errors prevented fresh audits. See [testing](docs/TESTING.md) for the breakdown and outstanding checks.
+
 ## Phase 1 results
 
 On 2026-12-22 the developer verified the MacBook setup with Vite on 5173 and Express on 5001. The page displayed **API online**, the health endpoint returned HTTP 200 and the server reported a connected Atlas database after startup. Both backend test files passed locally (6/6 tests).
 
 Both linters, the two mocked frontend tests and the Vite build passed during the earlier review. The review environment blocked three Supertest requests at socket creation. Atlas transactions and responsive layouts across device widths remain unverified.
 
-The latest local check confirmed that `GET /api/health` returned HTTP 200 with `database: connected` for MongoDB Atlas. Git ignores both `client/.env` and `server/.env`. The test counts above predate the audit fix. A full regression run after the fix has not been reported.
+The developer subsequently verified the Phase 1 baseline locally. See the activity log for separate Phase 2 results.
 
-### Local dependency audit and known limitation
+### Historical Phase 1 dependency audit
 
 | Scope | Latest reported findings |
 | --- | --- |

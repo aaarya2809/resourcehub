@@ -10,5 +10,10 @@ export function readConfig(env) {
   if (uri && (!uri.startsWith('mongodb+srv://') || !new URL(uri).hostname || /[<>\s]/.test(uri))) {
     throw Error('Invalid Atlas URI')
   }
-  return { port, origin, uri }
+  const secret = env.JWT_SECRET
+  if (!/^[a-f0-9]{64}$/i.test(secret ?? '') || new Set(secret).size < 8) throw Error('Invalid JWT_SECRET')
+  const duration = /^(\d{1,5})(s|m|h)$/.exec(env.JWT_EXPIRES_IN ?? '1h')
+  const seconds = duration && Number(duration[1]) * { s: 1, m: 60, h: 3600 }[duration[2]]
+  if (!seconds || seconds > 3600) throw Error('Invalid JWT_EXPIRES_IN')
+  return { port, origin, uri, auth: { secret, seconds, secure: mode === 'production' } }
 }

@@ -1,15 +1,20 @@
 import express from 'express'
+import { csrf } from './middleware/csrf.js'
+import { authRoutes } from './routes/authRoutes.js'
 import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import { errorHandler } from './middleware/errorHandler.js'
 
-export function createApp({ origin, database = () => 'unconfigured' }) {
+export function createApp({ origin, auth, connection, database = () => 'unconfigured' }) {
   const app = express()
+  if (auth) app.locals.session = { auth, connection, origin }
   app.use(helmet())
   app.use(cors({ origin: [origin], credentials: true }))
+  if (auth) app.use('/api/auth', csrf)
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
+  if (auth) app.use('/api/auth', authRoutes())
   app.get('/api/health', (_req, res) => {
     res.set('Cache-Control', 'no-store').json({ success: true, data: { status: 'ok', database: database() } })
   })

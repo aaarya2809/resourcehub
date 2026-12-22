@@ -5,9 +5,9 @@ import { connectDatabase } from './config/db.js'
 
 dotenv.config({ quiet: true })
 try {
-  const { port, origin, uri } = readConfig(process.env)
+  const { port, origin, uri, auth } = readConfig(process.env)
   const database = await connectDatabase(uri)
-  createApp({ origin, database }).listen(port, (error) => {
+  createApp({ origin, database, auth }).listen(port, (error) => {
     if (error) {
       console.error('Cannot listen on configured port')
       process.exit(1)
