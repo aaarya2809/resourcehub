@@ -2,7 +2,23 @@
 
 Smart Resource Booking and Management System · Frigga Cloud internship assessment
 
-Phase 2 adds registration, cookie sessions and role-based dashboards. The welcome screen and health API remain public. Booking is future work.
+Phase 3 adds resource management to the existing cookie sessions and role-based dashboards. The welcome screen and health API remain public.
+
+## Phase 3 verification — 2026-12-23
+
+The developer verified 22/22 backend tests on a MacBook before the frontend correction. After the fix, all 17 frontend tests passed locally in 1.22 seconds without React key-spreading warnings. Frontend lint passed and the production build took 838 ms. Backend lint and Git formatting also passed.
+
+The backend production and frontend audits reported zero vulnerabilities. Two moderate backend development dependency findings remain open. See [verification details and remaining manual checks](docs/TESTING.md).
+
+## Browse and manage resources
+
+With the client on port 5173 and API on 5001, sign in and open **Resources**. Enter a name or location fragment, choose a category, exact location or minimum capacity and select **Apply filters**. Open a card by name. **Back to resources** restores the page and filters. Active means published. Booking and reporting are deferred.
+
+Administrators can use **Manage Resources** to add or edit records, enter amenities one per line and confirm activation or deactivation. The catalogue shows only active records for both roles. Dashboard counts come from the filtered API.
+
+### Optional fictional samples
+
+Only after separate approval, with a local MongoDB instance running in a non-production environment, run `npm --prefix server run seed:resources -- --confirm`. The command targets only `mongodb://127.0.0.1:27017/resourcehub_dev`. It inserts nine fixed-ID samples and preserves existing records on repeat runs. It never runs automatically. The application still requires its configured Atlas connection, so these local records will not appear in the Atlas-backed catalogue.
 
 See [API](docs/API.md), [testing](docs/TESTING.md) and [limitations](docs/KNOWN_LIMITATIONS.md).
 

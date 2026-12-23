@@ -1,4 +1,5 @@
 import express from 'express'
+import { resourceRoutes } from './routes/resourceRoutes.js'
 import { csrf } from './middleware/csrf.js'
 import { authRoutes } from './routes/authRoutes.js'
 import cors from 'cors'
@@ -11,10 +12,11 @@ export function createApp({ origin, auth, connection, database = () => 'unconfig
   if (auth) app.locals.session = { auth, connection, origin }
   app.use(helmet())
   app.use(cors({ origin: [origin], credentials: true }))
-  if (auth) app.use('/api/auth', csrf)
+  if (auth) app.use(['/api/auth', '/api/resources'], csrf)
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
   if (auth) app.use('/api/auth', authRoutes())
+  if (auth) app.use('/api/resources', resourceRoutes())
   app.get('/api/health', (_req, res) => {
     res.set('Cache-Control', 'no-store').json({ success: true, data: { status: 'ok', database: database() } })
   })

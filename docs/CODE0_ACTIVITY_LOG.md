@@ -69,3 +69,23 @@ Added /.code0/ to .gitignore for local task state. Kept the existing development
 - Added tests for the sixth request and independent counters in both directions. Server lint passed. Vitest with environment file loading disabled recorded 8 passes, 3 failures and 6 skips on both the initial run and elevated retry. Local socket binding failed with `EPERM` before the auth suites could run.
 - The developer overcame the sandbox localhost restriction by running the suite independently on a MacBook. All 17 tests in 5 files passed in 3.32 seconds, including both rate limits, authentication, authorization, sessions, health and application tests. Successful and invalid registrations counted independently of login.
 - Local backend production and frontend audits reported zero vulnerabilities. The full backend audit reported two moderate development dependency vulnerabilities involving nodemon and minimatch. The developer confirmed Git diff formatting passed and both private environment files were ignored.
+
+## Phase 3 resource management — 2026-12-22
+
+- Worked in chat on code0/resourcehub-phase-3 at ba797f6 after task controls remained unavailable. Left the panel unchanged. Baseline diff was empty. Localhost EPERM blocked the sandbox server baseline (8 passed, 3 failed, 6 skipped). The developer independently reported 17 backend passes across five files. The client baseline passed 7 tests here.
+- Added isolated resource tests, connection-scoped model, validation, authenticated reads, administrator writes and PATCH CSRF checks. Added shared navigation and dashboard totals, catalogue and details, administrator forms and confirmation dialogs. Switched filters to explicit submission after a multi-character input test failed. Fixed a duplicate-submit error with disabled form fields.
+- Added a confirmation-gated local sample script and isolated rerun tests. Did not run the seed command. Updated usage, API, verification and limitations documentation.
+- Final client suite passed 17 tests in five files. Both linters and the client production build passed. The expanded backend suite still encountered localhost EPERM (8 passed, 3 failed, 11 skipped). Added further validation cases during review. Independent post-change backend and manual browser checks remain pending.
+
+## Phase 3 follow-up — 2026-12-23
+
+- The developer independently verified the expanded suite on a MacBook. Backend passed 22/22 across seven files in 3.59 s and frontend passed 17/17 across five files in 1.23 s with React key warnings. Both linters, build and Git formatting passed. Both private environment files were reported ignored. Backend production and frontend audits each reported zero vulnerabilities. The prior backend development findings remain open.
+- The developer confirmed administrator login, layout, sidebar navigation, Manage Resources, creation and editing. Other manual checks remain listed in TESTING.md.
+- Kept the request identity private to useResources and passed explicit filter and pagination props on both pages. Client tests passed 17/17 in 1.20 s with no warnings. Client lint and production build passed. The sandbox backend suite was not repeated.
+- Reviewed the working tree, including untracked files, for credential exposure, scope, authorization, CSRF, visibility and write validation. Updated Phase 3 documentation.
+
+## Independent frontend regression — 2026-12-23
+
+- After the React key correction, the developer reported 17/17 frontend tests passing in 5/5 files in 1.22 s on the MacBook without key-spreading warnings. Frontend lint passed and the production build succeeded in 838 ms. The 22/22 backend result predates the frontend correction.
+- The developer reconfirmed the administrator management page and resource creation. The remaining manual checks and two moderate development dependency findings stay open.
+- Reviewed 13 modified and 23 untracked files against the Phase 3 scope. The local main and feature branch tips both pointed to ba797f6. This follow-up changed documentation only.

@@ -7,6 +7,8 @@ export function errorHandler(error, _req, res, next) {
   }
   const status = /Mongo(Network|ServerSelection|TopologyClosed)/.test(error.name) ? 503 :
     Number.isInteger(error.status) && messages[error.status] ? error.status : 500
-  const message = messages[status] || 'Internal server error'
+  const resource = /^\/api\/resources(?:\/|$)/i.test(_req.path)
+  const specific = resource && { 400: 'Invalid resource request', 404: 'Resource not found' }[status]
+  const message = specific || messages[status] || 'Internal server error'
   res.status(status).json({ success: false, message })
 }

@@ -1,4 +1,52 @@
-# Phase 2 verification
+# ResourceHub verification
+
+## Phase 3 — 2026-12-22 to 2026-12-23
+
+From the checkout root with dependencies installed and localhost binding allowed, run
+
+```sh
+npm --prefix server test
+npm --prefix client test
+npm --prefix server run lint
+npm --prefix client run lint
+npm --prefix client run build
+git diff --check
+git status --short --branch
+git diff HEAD --stat
+```
+
+Supertest and isolatedSuite use local sockets, random test database names, injected connections and temporary memory MongoDB instances. The seed tests call the helper twice and check retained edits and timestamps. No Atlas credentials, manual seed command or database cleanup are required. Client tests mock HTTP and native dialog methods. Inspect untracked files separately from the diff statistics.
+
+### Baseline and sandbox — 2026-12-22
+
+The baseline at ba797f6 was clean. The developer independently reported 17/17 server passes after sandbox EPERM. The client passed 7/7 here. After implementation the client passed 17/17 across five files, both linters passed and Vite built successfully. The expanded backend suite reported 8 passed, 3 failed and 11 skipped when localhost binding failed with EPERM.
+
+### Independent MacBook verification — 2026-12-23
+
+| Developer-reported check | Result |
+| --- | --- |
+| Backend before React warning fix | 22/22 tests, 7/7 files, 3.59 s |
+| Frontend before React warning fix | 17/17 tests, 5/5 files, 1.23 s |
+| Backend and frontend lint, production build, Git diff formatting | Passed |
+| Backend production audit and frontend audit | 0 vulnerabilities each |
+| Private environment files | Both ignored by Git |
+
+The developer manually confirmed administrator login, application layout, sidebar navigation, the Manage Resources page, creation and editing.
+
+### Frontend correction and regression checks — 2026-12-23
+
+The catalogue and management pages now pass explicit props to ResourceFilters and Pagination. The request key stays inside useResources for stale-response handling.
+
+- Sandbox follow-up. All 17 tests in five files passed in 1.20 s without React warnings. Client lint and the production build passed. The backend suite was not repeated.
+- Independent MacBook follow-up. The developer confirmed 17/17 frontend tests in 5/5 files passed in 1.22 s with no React key-spreading warnings. Frontend lint passed and the production build succeeded in 838 ms. The developer also confirmed the management page and administrator resource creation.
+
+### Pending manual checks on an approved test deployment
+
+1. At mobile and desktop widths, check skip link, visible keyboard focus, drawer, Escape, modal focus containment and focus restoration.
+2. Check both roles, dashboard totals, profile, sign-out success and failure, filters, pagination, detail return and member denial at /admin/resources.
+3. With an administrator test account and fictional records, check cancellation, status changes, last-row page correction, count updates and hidden member details. Check retry after failed saves and failed refreshes separately.
+
+## Phase 2 verification
 
 Run in a terminal with localhost access from the checkout root. No Atlas credentials or private env files are needed for these tests. The first server run may download a MongoDB binary.
 

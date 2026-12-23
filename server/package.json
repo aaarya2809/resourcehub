@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "start": "node src/server.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
+    "seed:resources": "node src/scripts/seedResources.js",
     "check:health": "node scripts/checkHealth.js"
   },
   "dependencies": {

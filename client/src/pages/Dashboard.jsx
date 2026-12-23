@@ -1,27 +1,26 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import toast from 'react-hot-toast'
 import { useAuth } from '../hooks/useAuth'
-import AuthLayout from '../components/layout/AuthLayout'
+import { useResources } from '../hooks/useResources'
+
+function Total({ status }) {
+  const { data, loading, retry, error } = useResources({ status, limit: 1 })
+  return <div className="panel">
+    <p>{status === 'active' ? 'Active resources' : 'Inactive resources'}</p>
+    {loading ? 'Loading…' : error ? <button onClick={retry}>Retry</button> :
+      <strong className="text-4xl text-indigo-700">{data.total}</strong>}
+  </div>
+}
 
 export default function Dashboard({ admin = false }) {
-  const { user, logout } = useAuth()
-  const [busy, setBusy] = useState(false)
-  async function leave() {
-    setBusy(true)
-    try {
-      await logout()
-      toast.success('Signed out')
-    } catch {
-      toast.error('Sign out failed. Try again.')
-      setBusy(false)
-    }
-  }
-  return <AuthLayout title={admin ? 'Admin dashboard' : 'Dashboard'}>
-    <p className="break-words">Welcome, {user.name}. {admin ? 'Management tools' : 'Booking tools'} are coming soon.</p>
-    {user.role === 'admin' && <Link className="block text-indigo-700 underline" to={admin ? '/dashboard' : '/admin/dashboard'}>
-      {admin ? 'Dashboard' : 'Admin dashboard'}
-    </Link>}
-    <button disabled={busy} onClick={leave} className="rounded-xl bg-indigo-700 px-5 py-3 text-white">{busy ? 'Signing out…' : 'Sign out'}</button>
-  </AuthLayout>
+  const { user } = useAuth()
+  return <>
+    <h1>{admin ? 'Admin dashboard' : 'Dashboard'}</h1>
+    <p>Welcome, {user.name}.</p>
+    <div className="grid sm:grid-cols-2 gap-4">
+      <Total status="active" />
+      {user.role === 'admin' && <Total status="inactive" />}
+    </div>
+    <Link className="primary inline-block" to="/resources">Browse resources</Link>
+    <p className="text-slate-600">Booking and reporting are planned for a future release.</p>
+  </>
 }

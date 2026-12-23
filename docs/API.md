@@ -1,4 +1,36 @@
-# Phase 2 API
+# ResourceHub API
+
+## Phase 3 resources
+
+On 2026-12-23 the developer reported 22/22 backend tests passing across seven files on a MacBook before the frontend-only React key correction. The correction left the API contract unchanged. Resource tests cover session and role checks, CSRF, visibility, filtered counts, invalid input and protected-field rejection. See [test evidence](TESTING.md) for the separate runs.
+
+Use the session cookie and the base URL `http://localhost:5001/api`. POST and PATCH require the configured Origin, `X-ResourceHub-Request: 1` and JSON. Responses disable caching. Success wraps the record or page in `{"success":true,"data":...}`.
+
+| Method and path | Member | Administrator |
+| --- | --- | --- |
+| GET /resources | Active only | All by default |
+| GET /resources/:id | Active only | Any status |
+| POST /resources | 403 | 201 active record |
+| PATCH /resources/:id | 403 | 200 partial edit |
+| PATCH /resources/:id/status | 403 | 200 explicit state |
+
+Reads return 200. IDs are 24 hexadecimal characters. Both catalogue views request `status=active`. Members requesting inactive or all receive 403. Missing and concealed records both return 404. There is no DELETE endpoint.
+
+Example creation body
+
+```json
+{"name":"Studio","description":"Quiet desks","location":"East","category":"Workspace","capacity":4,"amenities":["Monitor"]}
+```
+
+Name and location require 1–120 trimmed characters, description 1–2000. Category must be Meeting Room, Lab Equipment or Workspace. Capacity must be a positive safe integer JSON number. Amenities default to an empty array and accept up to 20 trimmed strings of 1–80 characters without controls or case-insensitive duplicates. The other five fields are required on creation.
+
+An edit such as `{"capacity":6}` preserves omitted fields. Only the status endpoint accepts `{"isActive":false}` or `{"isActive":true}`. Repeating a state preserves it. Resources start active with bookingVersion zero. Clients cannot write IDs, timestamps or versions. Empty edits, unknown fields, dotted keys, operators and nested values are rejected.
+
+GET /resources accepts each parameter once. Search with `search` for a literal case-insensitive name or location substring up to 120 trimmed characters. Combine with exact `category`, exact trimmed `location`, positive integer `minCapacity`, and `status` (active, inactive, all). Positive `page` defaults to 1 and `limit` to 12 with a maximum of 50. Unknown, repeated or structured keys and unsafe offsets fail. Results sort by name then _id ascending. Data contains items, page, limit, total and totalPages. Counts apply the same filters. Pages beyond the end contain no items.
+
+Errors follow `{"success":false,"message":"Resource not found"}`. Expect 400 for invalid requests or malformed IDs, 401 for missing or expired sessions, 403 for permissions or CSRF, 404 for missing or hidden records, 413 for oversized bodies, 415 for non-JSON writes, 503 for database unavailability and 500 for unexpected errors.
+
+## Phase 2 authentication
 
 Exhausting the registration limit leaves login available, and exhausting the login limit leaves registration available. See the [registration regression checks](TESTING.md#registration-limit-verification).
 

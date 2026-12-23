@@ -1,9 +1,21 @@
-# Phase 2 limitations
+# Known limitations
+
+## Phase 3
+
+The developer confirmed the React key-spreading warnings were resolved in the final MacBook frontend run. The [manual browser checklist](TESTING.md#pending-manual-checks-on-an-approved-test-deployment) remains partially outstanding.
+
+- Literal substring searches can scan the collection. Offset pagination and separate count queries suit small catalogues and can shift during concurrent edits.
+- Deactivation hides a record from members and retains its data. Active means published. Availability, booking, reporting and permanent deletion are outside Phase 3.
+- Local fictional samples are isolated from the Atlas-backed server. The manual seed command cannot populate the configured Atlas database.
+- The sandbox blocked localhost binding. The developer independently passed all 22 backend tests on a MacBook on 2026-12-23. Manual verification covered administrator login, layout, sidebar navigation, Manage Resources, creation and editing. [Remaining checks](TESTING.md) include member access, status changes, recovery, responsive layouts and keyboard behavior.
+- The latest backend production and frontend audits each reported zero vulnerabilities. The earlier two moderate backend development dependency findings remain open.
+
+## Phase 2 limitations
 
 - Logout clears the current browser cookie. A copied signed token remains usable until expiry. Roles are fetched from MongoDB on authenticated requests. An open page can show stale information until refresh or another API request.
 - Login throttling counts failed requests per IP within one process, five per 15 minutes. Restarts clear counters. Shared IPs can share limits. Review trusted proxy configuration and shared storage before scaling.
 - Deploy the UI and API on the same site over HTTPS with the exact browser origin configured. Serve the SPA entry point on direct page loads. Cross-site cookies are unsupported.
-- Dashboards are placeholders. Role checks on future sensitive APIs must run on the server. The current restricted HTTP endpoint exists only in tests.
+- Phase 2 used placeholder dashboards and a test-only restricted endpoint. Phase 3 dashboards display API totals and resource writes enforce the administrator role on the server.
 - The developer's full backend audit found two moderate development dependency vulnerabilities involving nodemon and minimatch. The backend production and frontend audits found zero vulnerabilities.
 - The developer verified live frontend and backend communication, Atlas connectivity, the registered name on the regular dashboard and access with a configured administrator account. Atlas transactions, live member denial, session expiry, logout, recovery and responsive layouts remain unverified.
 - The sandbox blocked localhost binding with `EPERM`. Independent [MacBook verification](TESTING.md) covered all 17 backend tests, including registration throttling.
