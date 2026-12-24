@@ -2,6 +2,12 @@
 
 ## Phase 4 bookings
 
+The Phase 5 client interprets reservation and filter inputs in IST (UTC+05:30), sends UTC ISO timestamps ending in `Z` and displays times in `Asia/Kolkata`. A window matches when `endAt > from` and `startAt < to` for the supplied bounds. The resource filter accepts a 24-character hexadecimal `resourceId`.
+
+Availability is advisory. Edits invalidate pending checks. The client guards repeated confirmation clicks and leaves the final overlap check to the creation transaction. After an uncertain write, check history before retrying. Cancellation refreshes history after success, 404 or 409.
+
+Booking responses contain IDs for `resource`, `user` and, when present, `cancelledBy`. Look up current resource details separately. Send only `resourceId`, `startAt` and `endAt` on creation and an empty JSON object on cancellation. The session supplies the actor.
+
 All paths below require a session cookie. POST and PATCH also require the configured Origin, `X-ResourceHub-Request: 1` and JSON. Use 24-digit hexadecimal IDs and ISO timestamps with Z or a numeric offset. Dates are stored in UTC. Intervals include the start and exclude the end, so adjacent bookings are valid.
 
 - POST `/api/bookings` with `{"resourceId":"0123456789abcdef01234567","startAt":"2030-06-01T09:00:00Z","endAt":"2030-06-01T10:00:00Z"}` creates a confirmed booking for the signed-in user (201). The start must be in the future and the end later. Only active resources can be booked. The transaction increments bookingVersion before checking confirmed overlaps. Conflicts abort the increment and return 409.

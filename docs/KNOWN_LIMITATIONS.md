@@ -1,5 +1,11 @@
 # Known limitations
 
+## Phase 5
+
+Filtering by resource requires manually entering a 24-character MongoDB resource ID. The planned Phase 7 UI improvement is a resource-name selector that submits the selected resource’s ID through the existing API.
+
+History shows current names and locations when available. Hidden resources and failed lookups fall back to IDs. Actor identities are IDs. The browser clock drives time labels and cancellation controls. The server decides eligibility and may reject a previously available slot. After a timeout, check history before trying again.
+
 ## Phase 4
 
 Availability is a snapshot. Concurrent requests for one resource can cause transaction retries. Only successful creation reserves a slot. Standalone MongoDB cannot accept transactional bookings. Deactivation preserves booking history. List items and totals use separate reads and can shift during writes. All writers must use the resource version transaction because indexes alone permit overlaps. A single local replica does not exercise failover. The independent MacBook run passed 32/32 backend tests, including all nine booking tests and five added regressions. The earlier 17 frontend tests and both scoped audits passed.

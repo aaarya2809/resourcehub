@@ -1,5 +1,15 @@
 # ResourceHub activity log
 
+## 2026-12-24 — Phase 5
+
+Closed the Phase 5 implementation review covering API integration, IST conversion, stale availability checks, duplicate submissions, conflicts, cancellation, access controls, paginated history and error handling.
+
+The developer reported 64/64 automated tests passing independently on a MacBook, both linters passing, a successful 840 ms production build, zero vulnerabilities in both scoped audits and a clean Git diff check. The developer also reported completing manual browser testing. Phase 4 manual Postman testing stays deferred.
+
+Recorded a resource-name selector for Phase 7 to replace manual resource ID entry.
+
+Added IST booking review and confirmation, role-specific history, filters, detail reads and cancellation. Reviewed protected routes, session expiry, request headers and strict write fields. Kept the backend and dependencies unchanged. See [verification](TESTING.md) for run results.
+
 ## 2026-12-22
 - Analyzed assessment requirements and agreed on the MERN architecture, booking rules and Phase 1 scope.
 - Verified the existing checkout and origin URL. GitHub HEAD lookup failed at DNS resolution.

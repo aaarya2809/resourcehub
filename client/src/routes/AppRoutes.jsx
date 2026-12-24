@@ -3,6 +3,9 @@ import ProtectedRoute from './ProtectedRoute'
 import AdminRoute from './AdminRoute'
 import AppLayout from '../components/layout/AppLayout'
 import Resources from '../pages/Resources'
+import BookResource from '../pages/BookResource'
+import MyBookings from '../pages/MyBookings'
+import ManageBookings from '../pages/admin/ManageBookings'
 import ResourceDetails from '../pages/ResourceDetails'
 import Welcome from '../pages/Welcome'
 import Login from '../pages/Login'
@@ -24,8 +27,11 @@ export default function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/resources" element={<Resources />} />
+        <Route path="/resources/:id/book" element={<BookResource />} />
         <Route path="/resources/:id" element={<ResourceDetails />} />
+        <Route path="/bookings" element={<MyBookings />} />
         <Route element={<AdminRoute />}>
+          <Route path="/admin/bookings" element={<ManageBookings />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/resources" element={<ManageResources />} />
         </Route>

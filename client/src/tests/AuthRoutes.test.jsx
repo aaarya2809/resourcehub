@@ -13,6 +13,32 @@ const counts = (_, { params }) => Promise.resolve({ data: { data: { total: param
 const open = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 
 const restored = role => ({ data: { data: { name: 'Alex', role } } })
+test.each([true,false])('booking link checks resource active=%s',async active=>{
+  const id = 'a'.repeat(24)
+  api.get.mockResolvedValueOnce(restored('user')).mockResolvedValueOnce({data:{data:{
+    _id:id,isActive:active,name:'Studio',category:'Workspace',amenities:[]
+  }}})
+  open('/resources/'+id+'/book?page=2')
+  await screen.findByText(active ? 'Studio' : 'Resource not found')
+  expect(!!screen.queryByText('Review booking')).toBe(active)
+  expect(screen.getByText('Back to resources')).toHaveAttribute('href','/resources?page=2')
+})
+test('guest booking route requires login', async () => {
+  api.get.mockRejectedValueOnce(anonymous)
+  open('/resources/'+ 'a'.repeat(24) +'/book')
+  expect(await screen.findByRole('heading')).toHaveTextContent('Sign in')
+})
+test('member cannot manage bookings', async () => {
+  api.get.mockResolvedValueOnce(restored('user'))
+  open('/admin/bookings')
+  expect(await screen.findByText('Access denied')).toBeVisible()
+})
+test('admin history redirects to management', async () => {
+  api.get.mockResolvedValueOnce(restored('admin')).mockResolvedValueOnce({data:{data:{items:[],page:1,total:0,totalPages:0}}})
+  open('/bookings')
+  expect(await screen.findByText('No bookings yet')).toBeVisible()
+  expect(screen.getByRole('heading',{name:'Manage Bookings'})).toBeVisible()
+})
 test('member cannot open management directly', async () => {
   api.get.mockResolvedValueOnce(restored('user'))
   open('/admin/resources')

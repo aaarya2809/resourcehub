@@ -1,5 +1,31 @@
 # ResourceHub verification
 
+## Phase 5 — 2026-12-24
+
+### Independent MacBook verification reported by the developer
+
+| Suite | Files passed | Tests passed | Duration |
+| --- | --- | --- | --- |
+| Backend | 8/8 | 32/32 | 3.81 s |
+| Frontend | 9/9 | 32/32 | 1.55 s |
+| Total | 17/17 | 64/64 | |
+
+Both linters passed. The production build passed in 840 ms. The backend production dependency audit and frontend dependency audit each reported zero vulnerabilities. Git diff checking passed. Private environment files were ignored and untracked.
+
+The developer reported completing Phase 5 manual browser testing. No individual scenario outcomes or screenshots were supplied. Phase 4 manual Postman testing remains deferred.
+
+### Earlier implementation run
+
+From the repository root, `npm --prefix client test` passed 32 tests across 9 files with mocked API calls. `npm --prefix client run lint` passed without diagnostics. `npm --prefix client run build` passed in 945 ms. No live database was used.
+
+### Browser checklist for future regression testing
+
+Use isolated accounts and disposable data only.
+
+1. As a member, book across midnight IST. Verify both endpoints in history and details, try an overlap and cancel. Confirm retained history, denial at /admin/bookings and isolation from another member.
+2. As an admin, filter and paginate all bookings. Check actor IDs, cancel another member’s future booking and verify it in that member’s history.
+3. Check inactive resources, mobile layout, keyboard focus after dialogs and competing confirmations in two sessions.
+
 ## Phase 4 — 2026-12-24
 
 Run from the checkout root with dependencies installed. Allow loopback listeners and access to the MongoDB test binary if uncached. Booking tests create a disposable single-node replica set and check its loopback URI before connecting. The standalone suite checks refusal without partial writes. No Atlas connection or private environment setup is needed.
