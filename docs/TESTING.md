@@ -1,5 +1,82 @@
 # ResourceHub verification
 
+## Phase 4 — 2026-12-24
+
+Run from the checkout root with dependencies installed. Allow loopback listeners and access to the MongoDB test binary if uncached. Booking tests create a disposable single-node replica set and check its loopback URI before connecting. The standalone suite checks refusal without partial writes. No Atlas connection or private environment setup is needed.
+
+```sh
+npm --prefix server test
+npm --prefix server run lint
+npm --prefix client test
+npm --prefix client run lint
+npm --prefix client run build
+npm --prefix server audit --omit=dev
+npm --prefix client audit
+```
+
+The developer independently verified the original Phase 4 changes on a MacBook. Backend passed 27/27 across eight files, frontend passed 17/17 across five files, both lints and Git diff checking passed, and the production build took 846 ms. Backend production and frontend audits each reported zero vulnerabilities. This resolves the initial sandbox loopback and registry DNS verification gaps for that revision.
+
+Five additional booking tests were added during review. Backend lint passed. The expanded sandbox run collected 32 tests with 8 passed, 3 failed and 21 skipped because loopback binding failed (EPERM). The subsequent independent MacBook run passed 32/32 tests across 8/8 files in 3.83 seconds, including 9/9 booking tests and all five new regression cases. Backend lint passed after the additions. The developer confirmed that Git ignores both untracked environment files, `server/.env` and `client/.env`. Concurrent request tests exercise possible orderings without guaranteeing a particular interleaving.
+
+### Manual Postman check on a disposable database (deferred)
+
+Automated API integration and database tests passed. The developer deferred manual Postman testing because the Postman app or Desktop Agent was not working on the MacBook. The steps below are for future verification.
+
+1. From the repository root with server dependencies installed, run the following in a separate terminal. It injects a single local replica into the app, generates a temporary signing key and creates three fictional accounts. Leave the terminal open. Do not use the normal server or seed commands for this check.
+
+```sh
+cd server
+node --input-type=module <<'NODE'
+import { randomBytes } from 'node:crypto'
+import mongoose from 'mongoose'
+import { MongoMemoryReplSet } from 'mongodb-memory-server'
+import { createApp } from './src/app.js'
+import { readConfig } from './src/config/env.js'
+import { userModel } from './src/models/User.js'
+import { register } from './src/services/authService.js'
+const replica = await MongoMemoryReplSet.create({ replSet: {
+  name: 'postman', count: 1, ip: '127.0.0.1', storageEngine: 'wiredTiger'
+} })
+const connection = mongoose.createConnection()
+try {
+  const uri = replica.getUri('postman')
+  if (uri !== 'mongodb://127.0.0.1:' + replica.servers[0].instanceInfo.port +
+    '/postman?replicaSet=postman') throw Error('Unexpected URI')
+  await connection.openUri(uri, { directConnection: true })
+  const config = readConfig({ NODE_ENV: 'test', JWT_SECRET: randomBytes(32).toString('hex') })
+  for (const name of ['admin','owner','other']) {
+    await register(userModel(connection), {
+      name, email: name+'@example.org', password: 'LocalOnly!9274'
+    }, name === 'admin' ? 'admin' : 'user')
+  }
+  const server = createApp({ ...config, connection }).listen(5104, '127.0.0.1')
+  await new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.once('listening', () => console.log('Ready on http://127.0.0.1:5104/api'))
+    process.once('SIGINT', () => server.close(resolve))
+  })
+} finally {
+  try { await connection.close() } finally { await replica.stop() }
+}
+NODE
+```
+
+2. Wait for Ready. In Postman Desktop use a local collection with base URL `http://127.0.0.1:5104/api`. Use the cookie jar, clear any existing resourcehub cookie for 127.0.0.1 and disable redirects. For every POST and PATCH select raw JSON and send these headers.
+
+```http
+Origin: http://localhost:5173
+X-ResourceHub-Request: 1
+Content-Type: application/json
+```
+
+3. GET `/bookings` before login should return 401. POST `/auth/login` with `{"email":"admin@example.org","password":"LocalOnly!9274"}` should return 200 and set the resourcehub cookie. Repeat login with owner or other as the email prefix whenever changing identities. GET `/auth/me` to confirm each switch.
+4. As admin POST `/resources` with `{"name":"Demo","category":"Meeting Room","description":"Local only","location":"East","capacity":4}`. Expect 201. Save data._id as collection variable `rid`.
+5. Sign in as owner. Use a future UTC date throughout, replacing 2030-06-01 if necessary. GET `/resources/{{rid}}/availability?startAt=2030-06-01T09:00Z&endAt=2030-06-01T10:00Z` should return 200 and data.available true.
+6. POST `/bookings` with `{"resourceId":"{{rid}}","startAt":"2030-06-01T09:00Z","endAt":"2030-06-01T10:00Z"}`. Expect 201 and data.status confirmed. Save data._id as `bid`. Repeat availability for false. Retry creation with 09:30–10:30 for 409, then 10:00–11:00 for 201. Keep the original bid. Omitting the custom header should return 403. Sending equal start and end with all headers should return 400.
+7. GET `/bookings?resourceId={{rid}}&status=confirmed&page=1&limit=1` should return 200 with total 2 and one item. GET `/bookings/{{bid}}` should return 200. Sign in as other. The list should have total 0. Both detail and PATCH `/bookings/{{bid}}/cancel` with `{}` should return 404.
+8. As owner PATCH `/bookings/{{bid}}/cancel` with `{}`. Expect 200 with cancelled status, cancelledAt and cancelledBy. Repeat for 409. The original interval should be available again. GET `/bookings?resourceId={{rid}}&status=cancelled` should include bid.
+9. As admin PATCH `/resources/{{rid}}/status` with `{"isActive":false}` for 200. As owner retry the original creation and availability for 404. The original booking detail should still return 200. Stop the disposable server with Ctrl+C and clear the local test cookie.
+
 ## Phase 3 — 2026-12-22 to 2026-12-23
 
 From the checkout root with dependencies installed and localhost binding allowed, run

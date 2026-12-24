@@ -9,6 +9,8 @@ export function errorHandler(error, _req, res, next) {
     Number.isInteger(error.status) && messages[error.status] ? error.status : 500
   const resource = /^\/api\/resources(?:\/|$)/i.test(_req.path)
   const specific = resource && { 400: 'Invalid resource request', 404: 'Resource not found' }[status]
-  const message = specific || messages[status] || 'Internal server error'
+  const booking = /^\/api\/bookings(?:\/|$)/i.test(_req.path)
+  const message = booking && status === 409 ? 'Booking conflict' :
+    specific || messages[status] || 'Internal server error'
   res.status(status).json({ success: false, message })
 }

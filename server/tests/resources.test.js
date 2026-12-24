@@ -39,6 +39,17 @@ test('routes enforce session, role and CSRF before changes', async () => {
   expect(await Resource.countDocuments()).toBe(0)
 })
 
+test('standalone database refuses transactional creation without a partial write', async () => {
+  const resource = await Resource.create({ ...room, name: 'Standalone' })
+  const start = Date.now() + 3600000
+  await member.post('/api/bookings').set(headers).send({
+    resourceId: resource.id, startAt: new Date(start), endAt: new Date(start + 60000)
+  }).expect(503)
+  expect((await Resource.findById(resource.id)).bookingVersion).toBe(0)
+  expect(await suite.connection.collection('bookings').countDocuments({ resource: resource._id })).toBe(0)
+  await Resource.deleteOne({ _id: resource._id })
+})
+
 test('strict model and body checks, protected fields, partial updates', async () => {
   expect(Resource.db).toBe(suite.connection)
   for (const fields of [{ capacity: 0 }, { capacity: 1.5 }, { name: ' ' }, { category: 'Other' },

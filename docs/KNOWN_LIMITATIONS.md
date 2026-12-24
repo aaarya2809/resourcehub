@@ -1,5 +1,11 @@
 # Known limitations
 
+## Phase 4
+
+Availability is a snapshot. Concurrent requests for one resource can cause transaction retries. Only successful creation reserves a slot. Standalone MongoDB cannot accept transactional bookings. Deactivation preserves booking history. List items and totals use separate reads and can shift during writes. All writers must use the resource version transaction because indexes alone permit overlaps. A single local replica does not exercise failover. The independent MacBook run passed 32/32 backend tests, including all nine booking tests and five added regressions. The earlier 17 frontend tests and both scoped audits passed.
+
+Automated API integration and database tests passed. The developer deferred manual Postman testing because the Postman app or Desktop Agent was not working on the MacBook. See the [saved walkthrough](TESTING.md#manual-postman-check-on-a-disposable-database-deferred).
+
 ## Phase 3
 
 The developer confirmed the React key-spreading warnings were resolved in the final MacBook frontend run. The [manual browser checklist](TESTING.md#pending-manual-checks-on-an-approved-test-deployment) remains partially outstanding.

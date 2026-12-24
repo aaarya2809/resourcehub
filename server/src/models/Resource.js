@@ -12,7 +12,7 @@ const schema = new mongoose.Schema({
     set: values => validAmenities(values) ? values.map(v => v.trim()) : values,
     validate: validAmenities },
   isActive: { type: Boolean, required: true, default: true },
-  bookingVersion: { type: Number, required: true, default: 0, enum: [0], immutable: true }
+  bookingVersion: { type: Number, required: true, default: 0, min: 0, validate: Number.isSafeInteger }
 }, { timestamps: true, bufferCommands: false })
 
 export function resourceModel(connection) {

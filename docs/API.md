@@ -1,5 +1,17 @@
 # ResourceHub API
 
+## Phase 4 bookings
+
+All paths below require a session cookie. POST and PATCH also require the configured Origin, `X-ResourceHub-Request: 1` and JSON. Use 24-digit hexadecimal IDs and ISO timestamps with Z or a numeric offset. Dates are stored in UTC. Intervals include the start and exclude the end, so adjacent bookings are valid.
+
+- POST `/api/bookings` with `{"resourceId":"0123456789abcdef01234567","startAt":"2030-06-01T09:00:00Z","endAt":"2030-06-01T10:00:00Z"}` creates a confirmed booking for the signed-in user (201). The start must be in the future and the end later. Only active resources can be booked. The transaction increments bookingVersion before checking confirmed overlaps. Conflicts abort the increment and return 409.
+- GET `/api/bookings` returns items, page, limit, total and totalPages in data. Members see their own records and admins see all. Filter by resourceId, status (confirmed or cancelled), from and to (overlapping window). Page defaults to 1 and limit to 12, maximum 50. Results sort by startAt then _id descending. Past bookings remain in history, identifiable by endAt.
+- GET `/api/bookings/:id` returns a visible booking, including after resource deactivation.
+- GET `/api/resources/:id/availability?startAt=2030-06-01T09:00Z&endAt=2030-06-01T10:00Z` returns only an available boolean inside data for an active resource. Encode plus signs in offsets as %2B.
+- PATCH `/api/bookings/:id/cancel` with `{}` allows the owner or an admin to cancel a future confirmed booking. The response retains the booking with cancelledAt, cancelledBy and cancelled status. The slot becomes available again.
+
+Unknown fields and invalid input return 400. Missing sessions return 401, invalid CSRF checks 403, inaccessible or missing records 404, and unavailable transactions 503. Repeated or late cancellations return 409.
+
 ## Phase 3 resources
 
 On 2026-12-23 the developer reported 22/22 backend tests passing across seven files on a MacBook before the frontend-only React key correction. The correction left the API contract unchanged. Resource tests cover session and role checks, CSRF, visibility, filtered counts, invalid input and protected-field rejection. See [test evidence](TESTING.md) for the separate runs.

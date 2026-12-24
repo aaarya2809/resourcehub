@@ -1,5 +1,13 @@
 # ResourceHub
 
+## Phase 4 verification
+
+The developer’s independent MacBook run passed 32/32 backend tests across 8 files in 3.83 seconds, including 9/9 booking tests and all five review regressions. The earlier frontend run passed 17/17. Both lints, the production build and Git diff check passed. Backend production and frontend audits reported zero vulnerabilities.
+
+Automated API integration and database tests passed. The developer deferred manual Postman testing because the Postman app or Desktop Agent was not working on the MacBook. See the [saved walkthrough](docs/TESTING.md#manual-postman-check-on-a-disposable-database-deferred).
+
+Phase 4 adds the [booking API](docs/API.md) to the resource catalogue. Booking creation requires MongoDB transactions on a replica set. Use the [isolated verification suite](docs/TESTING.md) for local development. The frontend remains unchanged.
+
 Smart Resource Booking and Management System · Frigga Cloud internship assessment
 
 Phase 3 adds resource management to the existing cookie sessions and role-based dashboards. The welcome screen and health API remain public.
@@ -12,7 +20,7 @@ The backend production and frontend audits reported zero vulnerabilities. Two mo
 
 ## Browse and manage resources
 
-With the client on port 5173 and API on 5001, sign in and open **Resources**. Enter a name or location fragment, choose a category, exact location or minimum capacity and select **Apply filters**. Open a card by name. **Back to resources** restores the page and filters. Active means published. Booking and reporting are deferred.
+With the client on port 5173 and API on 5001, sign in and open **Resources**. Enter a name or location fragment, choose a category, exact location or minimum capacity and select **Apply filters**. Open a card by name. **Back to resources** restores the page and filters. Active means published. Booking is available through the API. Reporting remains deferred.
 
 Administrators can use **Manage Resources** to add or edit records, enter amenities one per line and confirm activation or deactivation. The catalogue shows only active records for both roles. Dashboard counts come from the filtered API.
 
