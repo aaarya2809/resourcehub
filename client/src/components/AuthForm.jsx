@@ -36,9 +36,10 @@ export default function AuthForm({ signup = false }) {
       report(({
         400: 'Check the details you entered.',
         401: 'Incorrect email or password.',
+        403: 'Access denied.',
         409: 'This email is already registered.',
         429: 'Too many attempts. Try again later.'
-      })[err.response?.status] || 'Unable to connect. Try again.')
+      })[err.response?.status] || (err.response ? 'Service unavailable. Try again later.' : 'Unable to connect. Try again.'))
     } finally {
       wait(false)
     }

@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 @layer components {
+  button, summary, input, select { min-height: 2.75rem; }
+  :focus-visible { @apply outline-2 outline-offset-4 outline-indigo-700; }
+  .workspace :is(label,section,fieldset,article,form) { min-width: 0; }
+  .workspace :is(input,select,textarea):focus { @apply border-indigo-600 ring-2 ring-indigo-100; }
+  .workspace [role="alert"] { @apply rounded-lg bg-rose-50 p-3 text-rose-900; }
   .workspace { overflow-wrap: anywhere; }
-  .workspace :focus-visible { @apply outline-2 outline-offset-4 outline-indigo-500; }
+  .workspace :focus-visible { @apply outline-2 outline-offset-4 outline-indigo-700; }
+  .workspace main a:not(.primary) { @apply text-indigo-800 font-medium underline-offset-4 hover:underline; }
+  .workspace main > div:has(> a.primary) { @apply rounded-xl bg-indigo-50 p-4; }
   .workspace h1 { @apply text-3xl font-bold tracking-tight; }
   .workspace button { @apply cursor-pointer font-semibold text-indigo-700 disabled:opacity-50 disabled:cursor-default; }
   .workspace .primary { @apply rounded-xl bg-indigo-700 px-4 py-3 text-white hover:bg-indigo-800; }

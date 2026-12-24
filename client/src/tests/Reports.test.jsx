@@ -10,7 +10,7 @@ vi.mock('react-hot-toast', () => ({ default: { error: vi.fn() } }))
 const counts = { total: 26, upcoming: 20, completed: 4, ongoing: 1, cancelled: 1 }
 const result = (page=1, name='Studio') => ({ data: { data: {
   asOf: '2026-01-01T00:00Z', bookings: counts, categories: [{ name:'Desk', count:26 }],
-  resources: { page, total:26, totalPages:2, items:[{ _id:'abc', name, category:'Desk', ...counts }] }
+  resources: { page, total:26, totalPages:2, items:[{ _id:'a'.repeat(24), name, category:'Desk', ...counts }] }
 } } })
 const change = (label,value) => fireEvent.change(screen.getByLabelText(label),{target:{value}})
 const click = label => fireEvent.click(screen.getByText(label))
@@ -28,12 +28,14 @@ test('validates filters, resets page and exports only applied filters', async ()
   click('Apply')
   expect(screen.getByRole('alert')).toHaveTextContent('366')
   change('To','2020-01-02')
-  change('Resource ID','bad')
-  click('Apply')
-  expect(screen.getByRole('alert')).toHaveTextContent('24')
-  change('Resource ID','a'.repeat(24))
+  api.get.mockResolvedValueOnce({data:{data:{items:[],totalPages:0}}})
+  click(/All resources ▾/)
+  click(/Studio · a{24}/)
+  expect(screen.getByRole('button',{name:'Resource · Studio'})).toHaveFocus()
   click('Apply')
   await screen.findByText('Page 1 of 2')
+  expect(screen.getByText(/23:59:59.999 IST · Studio/)).toBeVisible()
+  click('Clear resource')
   change('To','2020-01-03')
   const revoke = vi.fn()
   vi.stubGlobal('URL',class extends URL {
@@ -59,7 +61,7 @@ test('ignores superseded loads and disables empty exports', async () => {
   empty.data.data.resources = {items:[],page:1,total:0,totalPages:0}
   api.get.mockResolvedValueOnce(empty)
   render(<Reports />)
-  change('Resource ID','b'.repeat(24))
+  change('From',screen.getByLabelText('To').value)
   click('Apply')
   await screen.findByText('No matching bookings.')
   finish(result())

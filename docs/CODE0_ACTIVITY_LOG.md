@@ -1,5 +1,17 @@
 # ResourceHub activity log
 
+## 2026-12-24 — Phase 7
+
+Work item 6b2cec7118b0984e7716153a on code0/resourcehub-phase-7.
+
+1. Recorded client baseline (39 tests) and added IST boundary cases. Registry DNS blocked audits. Loopback binding blocked server integration tests.
+2. Improved focus, navigation, auth feedback, pending states and request errors.
+3. Updated dashboard cards and charts, catalogue status, responsive actions and pagination.
+4. Added lazy resource search with cancellation, scoped pagination, keyboard controls and historical choices.
+5. Integrated booking and report filters with applied IST ranges and CSV state. Replaced detail requests with a scoped label query.
+6. Inspected session, role, request, query and CSV controls. Restricted inactive names on personal dashboards and added scoped projection tests. No dependency changes.
+7. Client tests passed 44/44, both linters and production build passed. JS grew from 377.26 to 381.74 kB (gzip 123.21 to 124.28). CSS grew from 19.08 to 23.64 kB (gzip 4.52 to 5.20). Server test exit 1 with loopback EPERM, 9 passed, 3 failed, 25 skipped. Browser checks pending. See TESTING.md and KNOWN_LIMITATIONS.md for remaining verification.
+
 ## 2026-12-24 — Phase 6
 
 Work item 6b2ce5321b66acaa64d11959 on code0/resourcehub-phase-6 added personal and administrator summaries, booking indexes, IST reports, CSV export, dashboards, CSS charts and protected navigation. Added backend and frontend tests and updated authentication fixtures. Security review identified unparsed GET bodies, so dashboard validators now reject nonempty or transfer-encoded bodies. Booking writes were unchanged. See [verification](TESTING.md) for independent results and pending checks.

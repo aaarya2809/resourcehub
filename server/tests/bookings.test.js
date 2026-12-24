@@ -27,6 +27,17 @@ beforeAll(async () => {
   }
 })
 
+test('history preserves IDs and scopes inactive labels', async () => {
+  const resourceId = await room('History')
+  await post(slot(resourceId)).expect(201)
+  const rows = async agent => (await agent.get(base).query({ resourceId }).expect(200)).body.data.items
+  expect(await rows(owner)).toMatchObject([{ resourceLabel: 'History · East' }])
+  await Resource.updateOne({ _id: resourceId }, { isActive: false })
+  expect(await rows(owner)).toMatchObject([{ resource: resourceId, resourceLabel: null }])
+  expect(await rows(other)).toEqual([])
+  expect(await rows(admin)).toMatchObject([{ resourceLabel: 'History · East' }])
+})
+
 test('protects writes and rejects invalid input', async () => {
   const id = await room('Validation')
   await request(app).get(base).expect(401)

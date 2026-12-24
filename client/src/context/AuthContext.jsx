@@ -9,7 +9,7 @@ export default function AuthProvider({ children }) {
   useEffect(() => {
     let active = true
     const id = api.interceptors.response.use(undefined, error => {
-      if (active && error.response?.status === 401) set({})
+      if (active && error.config?.url !== '/auth/login' && error.response?.status === 401) set({})
       return Promise.reject(error)
     })
     restore().then(user => {

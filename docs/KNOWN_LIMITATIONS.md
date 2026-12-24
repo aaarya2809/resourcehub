@@ -1,5 +1,13 @@
 # Known limitations
 
+## Phase 7
+
+- Registry DNS blocked dependency verification. No security clearance can be inferred from lint or source inspection. See TESTING.md for independent commands.
+- The booking list returns resourceLabel or null. Members see active names only. Historical IDs remain filterable from visible results. Names reflect current metadata. Search pages contain up to 12 resources.
+- Local loopback restrictions prevent HTTP and MongoDB integration verification. Browser layout, assistive technology and real database latency still need independent checks.
+- Login and registration limits use per-process counters. Multiple instances need a shared store. Logout clears the cookie while a copied token remains usable until expiry or key rotation.
+- For suspected exposure, rotate JWT_SECRET in the deployment secret manager across all instances, restart and verify old sessions fail. Replace affected database and admin credentials, revoke their old values and review access logs. Keep values out of source, logs and test fixtures.
+
 ## Phase 6
 
 - Names and categories reflect current resource metadata. Missing references appear as Unknown. Reports accept an exact resource ID.

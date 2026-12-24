@@ -25,7 +25,7 @@ function Rows({ list, open }) {
       const cells = [item.name, item.category, item.location, item.capacity, item.isActive ? 'Active' : 'Inactive']
       return <article key={item._id} className="panel grid gap-3 sm:grid-cols-2 xl:grid-cols-6 items-center">
         {cells.map((value, i) => <p key={columns[i]}>
-          <span className="block text-xs text-slate-500 xl:sr-only">{columns[i]}</span>{value}
+          <span className="block text-sm font-medium text-slate-600 xl:sr-only">{columns[i]}</span>{value}
         </p>)}
         <div className="grid justify-items-start gap-2">
           <button aria-label={'Edit '+item.name} onClick={() => open({ item, title: 'Edit resource' })}>Edit</button>

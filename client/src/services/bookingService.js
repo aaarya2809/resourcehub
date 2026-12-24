@@ -19,6 +19,7 @@ export function message(error,write = false) {
     401:'Session expired. Sign in again.',
     403:'Permission denied.',
     404:'Resource or booking unavailable.',
+    429:'Too many requests. Try again later.',
     409:'Booking conflict. Check history or choose another time.'
   })[error.response?.status] || (write ? 'Outcome uncertain. Check booking history before retrying.' : 'Service unavailable. Try again.')
 }

@@ -11,14 +11,14 @@ export default function ConfirmDialog({ title, children, close, busy, drawer }) 
       trigger?.focus()
     }
   }, [])
-  return <dialog ref={ref} aria-label={title} onCancel={event => {
+  return <dialog ref={ref} aria-label={title} aria-busy={!!busy} onCancel={event => {
     event.preventDefault()
     if (!busy) close()
-  }} className={'bg-white text-slate-900 p-6 backdrop:bg-slate-950/50 ' +
+  }} className={'overflow-y-auto shadow-xl bg-white text-slate-900 p-6 backdrop:bg-slate-950/50 ' +
     (drawer ? 'h-dvh max-h-none w-72' : 'm-auto rounded-2xl w-md max-w-[94vw]')}>
     <div className="flex justify-between gap-4 mb-5">
       <h2 className="font-bold text-xl">{title}</h2>
-      <button disabled={busy} onClick={close}>{drawer ? 'Close' : 'Cancel'}</button>
+      <button type="button" disabled={busy} onClick={close}>{drawer ? 'Close' : 'Cancel'}</button>
     </div>
     {children}
   </dialog>

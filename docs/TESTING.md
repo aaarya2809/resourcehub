@@ -1,5 +1,23 @@
 # ResourceHub verification
 
+## Phase 7 verification
+
+Client tests increased from 39 to 44 passing. Both lint checks and the production build passed. Server tests exited 1 with listen EPERM on 127.0.0.1, initially 8 passed, 3 failed and 24 skipped, finally 9 passed, 3 failed and 25 skipped. The scoped query unit test ran. Database-backed regression cases remain unverified.
+
+The booking list previously made one request plus a detail request per distinct resource (up to 51 total by inspection). The client regression now observes one initial booking request, one catalogue request on opening the selector and one booking request on applying a filter. The server unit test verifies one projected query for 50 repeated IDs and zero for an empty page. Per-resource React state updates were removed. Actual render timings and database execution plans remain unmeasured.
+
+Browser checks pending at 375, 768, 1024 and 1440 px. Exercise guest, member and admin routes with isolated data. Check keyboard order, mobile menu, Escape and focus return, live announcements, zoom, contrast, chart and table overflow, pagination, inactive resources, expired sessions, conflicting writes and downloaded CSV contents.
+
+Registry DNS failed with `getaddrinfo ENOTFOUND registry.npmjs.org` on the server runtime audit. Both client audits were deferred under the same network restriction. All three results are unknown. Run independently with registry access and compare runtime findings with development tooling.
+
+```sh
+npm --prefix server audit --omit=dev
+npm --prefix client audit
+npm --prefix client audit --omit=dev
+```
+
+Run `npm --prefix server test` where temporary loopback listeners and the MongoDB test binary are available. The integration suites use temporary databases including bookingReplica. Verify owner-only history, inactive labels, admin visibility, conflict races and rollback before release.
+
 ## Phase 6 — Task 1 dashboard queries
 
 The Code0 sandbox denied local listeners with `listen EPERM 127.0.0.1`.

@@ -71,7 +71,7 @@ export default function BookingForm({item,admin}) {
             setFeedback('')
             setFields(fields.map((v,j) => i === j ? event.target.value : v))
           }} /></label>)}
-      <button onClick={() => inspect(false)}>Check availability</button>
+      <button disabled={feedback === 'Checking…'} onClick={() => inspect(false)}>Check availability</button>
       <button className="primary" onClick={() => inspect(true)}>Review booking</button>
     </fieldset>
     <p role="status">{feedback}</p>

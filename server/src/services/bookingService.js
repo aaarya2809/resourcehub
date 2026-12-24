@@ -1,3 +1,4 @@
+import { resourceLabels } from './resourceLabels.js'
 import { resourceModel } from '../models/Resource.js'
 import { bookingModel } from '../models/Booking.js'
 
@@ -39,6 +40,8 @@ export async function list(db, user, { page, limit, resource, status, from, to }
     Booking.find(filter).sort({ startAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
     Booking.countDocuments(filter)
   ])
+  const labels = await resourceLabels(db, items, user.role === 'admin', true)
+  for (const row of items) row.resourceLabel = labels.get(String(row.resource)) ?? null
   return { items, page, limit, total, totalPages: Math.ceil(total / limit) }
 }
 

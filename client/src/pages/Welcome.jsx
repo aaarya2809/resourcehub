@@ -33,11 +33,11 @@ export default function Welcome() {
           Welcome to <span className="text-indigo-700">ResourceHub</span>
         </h1>
         <p className="mt-5 max-w-xl text-lg text-slate-600">
-          One place for your team’s shared spaces and equipment. Booking tools are coming soon.
+          Find shared spaces and equipment, check availability and manage your bookings.
         </p>
       </section>
-      <nav className="flex gap-5 font-semibold text-indigo-700">
-        <a href="/login">Sign in</a><a href="/register">Create account</a>
+      <nav className="flex flex-wrap items-center gap-5 font-semibold text-indigo-700">
+        <a className="rounded-xl bg-indigo-700 px-5 py-3 text-white hover:bg-indigo-800" href="/login">Sign in</a><a href="/register">Create account</a>
       </nav>
       <ul className="grid gap-4 sm:grid-cols-3">
         {categories.map(([name, Icon, color]) => (

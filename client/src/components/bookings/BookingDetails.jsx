@@ -6,7 +6,7 @@ import { message } from '../../services/bookingService'
 export function Summary({row,admin,now}) {
   return <>
     <p>{formatIST(row.startAt)} – {formatIST(row.endAt)}</p>
-    <p>{row.status} · {phase(row,now)}</p>
+    <p className="w-fit rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-900">{row.status} · {phase(row,now)}</p>
     {admin && <p>User {row.user}</p>}
     {row.cancelledAt && <p>Cancelled {formatIST(row.cancelledAt)} by {row.cancelledBy}</p>}
   </>

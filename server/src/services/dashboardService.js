@@ -1,3 +1,4 @@
+import { resourceLabels } from './resourceLabels.js'
 import { bookingModel } from '../models/Booking.js'
 import { resourceModel } from '../models/Resource.js'
 import { userModel } from '../models/User.js'
@@ -16,7 +17,7 @@ export function counts(now) {
   }
 }
 
-async function summary(db, filter, asOf, limit) {
+async function summary(db, filter, asOf, limit, admin) {
   const Booking = bookingModel(db)
   const fields = 'resource startAt endAt createdAt status'
   const [totals, recent, upcoming] = await Promise.all([
@@ -26,14 +27,13 @@ async function summary(db, filter, asOf, limit) {
       .sort({ startAt: 1, _id: 1 }).limit(limit).lean()
   ])
   const rows = [...recent, ...upcoming]
-  const resources = await resourceModel(db).find({ _id: { $in: rows.map(row => row.resource) } }, 'name').lean()
-  const names = new Map(resources.map(r => [String(r._id), r.name]))
-  for (const row of rows) row.resourceName = names.get(String(row.resource)) ?? 'Unknown'
+  const names = await resourceLabels(db, rows, admin)
+  for (const row of rows) row.resourceName = names.get(String(row.resource)) ?? 'Resource unavailable'
   return { asOf, bookings: totals[0] ?? emptyCounts, recent, upcomingReservations: upcoming }
 }
 
 export async function me(db, user, asOf) {
-  const { upcomingReservations, ...data } = await summary(db, { user: user._id }, asOf, 1)
+  const { upcomingReservations, ...data } = await summary(db, { user: user._id }, asOf, 1, user.role === 'admin')
   const activeResources = await resourceModel(db).countDocuments({ isActive: true })
   return { ...data, activeResources, nextReservation: upcomingReservations[0] ?? null }
 }
@@ -59,7 +59,7 @@ export async function admin(db, _user, asOf) {
   const Resource = resourceModel(db)
   const Booking = bookingModel(db)
   const [data, totalUsers, total, active, categories, activity, topResources] = await Promise.all([
-    summary(db, {}, asOf, 5), userModel(db).countDocuments(), Resource.countDocuments(),
+    summary(db, {}, asOf, 5, true), userModel(db).countDocuments(), Resource.countDocuments(),
     Resource.countDocuments({ isActive: true }),
     Resource.aggregate([
       { $group: { _id: '$category', count: { $sum: 1 } } },

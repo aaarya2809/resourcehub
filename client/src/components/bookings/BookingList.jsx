@@ -18,7 +18,10 @@ export default function BookingList({admin}) {
   const [busy,setBusy] = useState(false)
   const [notice,setNotice] = useState('')
   const lock = useRef(false)
-  const {data,error,names} = useBookings(query,revision)
+  const {data,error} = useBookings(query,revision)
+  const history = Array.from(new Map(data?.items.map(row => [row.resource, {
+    id: row.resource, name: row.resourceLabel || 'Resource unavailable'
+  }])).values())
   const now = useClock(data?.items || empty)
   const {page,limit,...filters} = query
   const last = Math.max(1,data?.totalPages || 1)
@@ -54,14 +57,14 @@ export default function BookingList({admin}) {
   }
   return <div className="space-y-4">
     <h1>{admin ? 'Manage Bookings' : 'My Bookings'}</h1>
-    <BookingFilters limit={limit} apply={(values,size=limit) =>
+    <BookingFilters admin={admin} history={history} filters={filters} limit={limit} apply={(values,size=limit) =>
       change({...(values ?? filters),page:1,limit:size})} />
     <p role="status">{notice}</p>
     {error ? <p role="alert">{message(error)} <button onClick={() => refresh(n => n+1)}>Retry</button></p>
       : !data ? <p role="status">Loading bookings…</p> : <>
         {!data.items.length && <p>{Object.values(filters).some(Boolean) ? 'No matching bookings' : 'No bookings yet'}</p>}
         {data.items.map(row => <article key={row._id} className="panel space-y-2">
-          <h2 className="font-bold">{names?.[row.resource] || row.resource}</h2>
+          <h2 className="font-bold">{row.resourceLabel || 'Resource unavailable'}</h2>
           <Summary row={row} admin={admin} now={now} />
           <div className="flex gap-4">
             <button aria-expanded={open === row._id}
@@ -73,9 +76,9 @@ export default function BookingList({admin}) {
         <Pagination data={data} change={(_,page) => change({...query,page})} />
       </>}
     {target && <ConfirmDialog title="Cancel booking?" busy={busy} close={() => setTarget(null)}>
-      <p>{names?.[target.resource] || target.resource}</p>
+      <p>{target.resourceLabel || 'Resource unavailable'}</p>
       <p>{formatIST(target.startAt)} – {formatIST(target.endAt)}</p>
-      <button className="primary mt-4" disabled={busy} onClick={cancel}>Confirm cancellation</button>
+      <button className="primary mt-4" disabled={busy} onClick={cancel}>{busy ? 'Cancelling…' : 'Confirm cancellation'}</button>
     </ConfirmDialog>}
   </div>
 }

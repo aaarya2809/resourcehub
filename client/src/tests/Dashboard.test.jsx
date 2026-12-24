@@ -40,7 +40,7 @@ test('admin retry, charts and empty reservations', async () => {
   expect(screen.getByText(/No upcoming/)).toBeVisible()
   expect(screen.getByText('Reports')).toHaveAttribute('href','/admin/reports')
 })
-test.each([[401,'Session expired'],[403,'Access denied']])('handles %i', async (status,message) => {
+test.each([[401,'Session expired'],[403,'Access denied'],[429,'Too many requests. Try again later.']])('handles %i', async (status,message) => {
   api.get.mockRejectedValueOnce({response:{status}})
   open()
   expect(await screen.findByText(message)).toBeVisible()

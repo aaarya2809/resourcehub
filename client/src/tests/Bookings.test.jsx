@@ -30,7 +30,7 @@ test.each([200,409])('admin refreshes details and history after cancellation %i'
   })
   render(<BookingList admin />)
   expect(screen.getByText('Loading bookings…')).toBeVisible()
-  expect(await screen.findByText('hidden')).toBeVisible()
+  expect(await screen.findByText('Resource unavailable')).toBeVisible()
   expect(screen.getByText('User member')).toBeVisible()
   await click('Details')
   await screen.findByText('Booking one')
@@ -42,10 +42,27 @@ test.each([200,409])('admin refreshes details and history after cancellation %i'
   expect(api.patch).toHaveBeenCalledTimes(1)
 })
 
+test('a withheld name remains filterable even if the catalogue fails', async () => {
+  api.get.mockImplementation(async url => {
+    if (url === '/resources') throw Error()
+    return ok({items:[row],page:1,total:1,totalPages:1})
+  })
+  render(<BookingList />)
+  await screen.findByText('Resource unavailable')
+  expect(api.get).toHaveBeenCalledTimes(1)
+  await click(/All resources ▾/)
+  await screen.findByRole('alert')
+  await click('Resource unavailable · hidden')
+  await click('Apply filters')
+  await waitFor(() => expect(api.get).toHaveBeenLastCalledWith('/bookings',
+    expect.objectContaining({params:expect.objectContaining({resourceId:'hidden'})})))
+  expect(api.get.mock.calls.map(([url]) => url)).toEqual(['/bookings','/resources','/bookings'])
+})
+
 test('member retries, pages and resets filters',async ()=>{
   api.get.mockRejectedValueOnce(Error()).mockImplementation(async (url,{params})=>{
-    if(!params) return ok({name:'Desk',location:'East'})
-    const items = params.status ? [] : [{...row,startAt:'2028-01-01T00:00Z'}]
+    expect(url).toBe('/bookings')
+    const items = params.status ? [] : [{...row,resourceLabel:'Desk · East',startAt:'2028-01-01T00:00Z'}]
     return ok({items,page:params.page,total:15,totalPages:2})
   })
   render(<BookingList />)

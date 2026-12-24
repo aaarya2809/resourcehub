@@ -13,7 +13,7 @@ export default function ResourceFilters({ filters, apply, clear, admin }) {
     {admin && <label>Status<select {...field('status')}>
       <option value="all">All</option><option value="active">Active</option><option value="inactive">Inactive</option>
     </select></label>}
-    <div className="flex gap-4 items-end">
+    <div className="flex flex-wrap gap-4 items-end">
       <button className="primary">Apply filters</button>
       <button type="button" onClick={e => { e.currentTarget.form.reset(); clear() }}>Clear</button>
     </div>

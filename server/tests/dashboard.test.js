@@ -57,6 +57,8 @@ test('isolates personal summaries and ranks global activity at one instant', asy
     expect(personal.activeResources).toBe(5)
     expect(personal.nextReservation._id).toBe(String(rows[2]._id))
     expect(personal.recent).toHaveLength(5)
+    expect(personal.recent.find(row => row.resource === String(rooms[5]._id)).resourceName)
+      .toBe('Resource unavailable')
     expect(personal.recent[0]._id).toBe(String(rows[8]._id))
     expect(personal.recent[0]).not.toHaveProperty('user')
     expect((await get(admin)).bookings.total).toBe(1)
