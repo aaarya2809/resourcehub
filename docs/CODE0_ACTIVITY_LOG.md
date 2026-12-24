@@ -1,5 +1,9 @@
 # ResourceHub activity log
 
+## 2026-12-24 — Phase 6
+
+Work item 6b2ce5321b66acaa64d11959 on code0/resourcehub-phase-6 added personal and administrator summaries, booking indexes, IST reports, CSV export, dashboards, CSS charts and protected navigation. Added backend and frontend tests and updated authentication fixtures. Security review identified unparsed GET bodies, so dashboard validators now reject nonempty or transfer-encoded bodies. Booking writes were unchanged. See [verification](TESTING.md) for independent results and pending checks.
+
 ## 2026-12-24 — Phase 5
 
 Closed the Phase 5 implementation review covering API integration, IST conversion, stale availability checks, duplicate submissions, conflicts, cancellation, access controls, paginated history and error handling.

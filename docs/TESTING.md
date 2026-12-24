@@ -1,5 +1,52 @@
 # ResourceHub verification
 
+## Phase 6 — Task 1 dashboard queries
+
+The Code0 sandbox denied local listeners with `listen EPERM 127.0.0.1`.
+This blocked Supertest and the temporary MongoDB replica set. The last
+sandbox run of `npm --prefix server test` reported 7 failed and 2 passed
+files, with 3 failed, 8 passed and 22 skipped tests. The dashboard integration
+checks did not run. Server lint and `git diff --check` passed.
+
+The developer independently ran `npm --prefix server test` on a MacBook
+at base 7793b2f with Task 1 changes. All 9 files and 33 tests passed in
+4.03 s, including dashboard.test.js (1/1). Server lint and git diff checking
+also passed. This run predates the reporting endpoints.
+
+### Phase 6 final working tree
+
+| Check | Result |
+| --- | --- |
+| npm --prefix client test | 11/11 files, 39/39 tests passed in 1.68 s |
+| git diff --check | Passed for tracked changes |
+| npm --prefix client run lint | Passed |
+| npm --prefix server run lint | Passed |
+| npm --prefix client run build | Passed in 892 ms |
+| Backend after Task 1 | Pending local verification. No repeat of blocked localhost run. |
+| Both dependency audits | DNS failed with ENOTFOUND registry.npmjs.org. No vulnerability result. |
+
+Run these from the checkout root on a machine with localhost and npm registry access. The server tests use temporary MongoDB. No Atlas connection or external seed is required.
+
+```sh
+npm --prefix server test
+npm --prefix server audit --omit=dev
+npm --prefix client audit
+git diff --check
+```
+
+Record the final file and test totals, including reports.test.js, and both audit summaries. The new cases cover administrator access, rejected filters and bodies, IST endpoints, missing resources, cancellation, empty CSV, formula protection, quoting, pagination and overflow.
+
+### Manual checks pending
+
+Repeat on desktop (1440 px), tablet (768 px) and mobile (390 px) using disposable local data.
+
+1. As a member, verify six cards, the first-booking state, both resource shortcuts and My Bookings. Select a resource, book a future slot, return and refresh. Check IST times, next reservation and recent activity. Cancel and refresh. Check cancelled increases and upcoming decreases.
+2. Confirm another member's bookings stay private. Open /admin/dashboard and /admin/reports directly as a member and expect access denied. Sign out and confirm protected links require sign-in.
+3. As an administrator, verify nine cards, both reservation lists and all four charts against local fixtures. Confirm management links and Reports work. On narrow screens confirm navigation closes after selection and table scrolling stays within the panel.
+4. Check the last 30 IST days, exact midnight boundaries, invalid ranges, optional resource ID and empty results. Page forward and apply a different filter to reset to page one. Confirm category and resource totals reconcile across pages.
+5. Edit the draft without applying and download. Inspect the filename, header, all applied groups and counts against unchanged data. Check quotes, line breaks and protected formula prefixes in a text editor. Confirm an over-limit export asks for narrower filters.
+6. Simulate a failed load, retry and expire the session. Confirm stale dashboard or report data disappears.
+
 ## Phase 5 — 2026-12-24
 
 ### Independent MacBook verification reported by the developer

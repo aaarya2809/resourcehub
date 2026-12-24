@@ -1,5 +1,12 @@
 # Known limitations
 
+## Phase 6
+
+- Names and categories reflect current resource metadata. Missing references appear as Unknown. Reports accept an exact resource ID.
+- A request uses one classification instant. Parallel reads can reflect concurrent writes. Reload after booking or cancellation. Paging and export recalculate independently, so status counts can change across a time boundary.
+- CSV supports 5,000 resource groups. Narrow the date range or filter by ID for larger results. A spreadsheet may display the protective apostrophe.
+- Recent and start-time queries have compound indexes with ID tie breaks. All-time summaries and rankings still scan matching records. Counts do not measure utilization against operating hours.
+
 ## Phase 5
 
 Filtering by resource requires manually entering a 24-character MongoDB resource ID. The planned Phase 7 UI improvement is a resource-name selector that submits the selected resource’s ID through the existing API.

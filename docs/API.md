@@ -1,5 +1,22 @@
 # ResourceHub API
 
+## Phase 6 dashboard GET requests
+
+All routes below require a session cookie, send `Cache-Control: no-store` and reject bodies, unknown keys and repeated query fields. JSON success uses HTTP 200 and `{ success: true, data }`. Invalid input returns 400, missing sessions 401 and insufficient privileges 403.
+
+| Route | Access and response data |
+| --- | --- |
+| `/api/dashboard/me` | Any signed-in user, no parameters. Returns activeResources, personal bookings, nextReservation or null and recent (latest five creations). Administrators also see only their own reservations here. |
+| `/api/dashboard/admin` | Administrator, no parameters. Returns totalUsers, resources (total, active, inactive), bookings, recent, upcomingReservations (first five), categories (inventory counts), activity (30 IST creation days including today, zero-filled), topResources (five by lifetime bookings including cancellations). |
+| `/api/dashboard/reports` | Administrator. Returns filters, bookings, categories (booking counts) and resources (items, page, total groups, totalPages). Items have _id, name, category and all five booking counts. Sorted by descending total then ascending ID. |
+| `/api/dashboard/reports.csv` | Administrator. Returns UTF-8 text/csv attachment `resourcehub-bookings-FROM-to-TO.csv` across all groups. Above 5,000 groups returns 413. Narrow the filters. |
+
+Each JSON result includes a UTC asOf instant. Booking counts include total, cancelled, upcoming (confirmed start after asOf), ongoing (confirmed start inclusive and end exclusive) and completed (confirmed end at or before asOf). Cancellation takes precedence. Reservation lists expose _id, resource, resourceName, startAt, endAt, createdAt and stored status. Chart points contain name and count, plus _id for top resources.
+
+Both reports require real YYYY-MM-DD dates from and to spanning 1–366 inclusive days. Optional resourceId is 24 hexadecimal characters. Only JSON accepts page (positive integer starting at 1, 25 groups per page). A reservation must **start** between 00:00 IST on from and 00:00 IST after to, excluding the latter. Existing booking lists use overlap. Cancelled reservations count in both reports.
+
+CSV columns are Resource ID, Resource, Category, Total, Upcoming, Ongoing, Completed, Cancelled. Empty results contain just the header. Fields are quoted, embedded quotes doubled, newlines preserved and records separated by CRLF. Formula-like text receives a leading apostrophe.
+
 ## Phase 4 bookings
 
 The Phase 5 client interprets reservation and filter inputs in IST (UTC+05:30), sends UTC ISO timestamps ending in `Z` and displays times in `Asia/Kolkata`. A window matches when `endAt > from` and `startAt < to` for the supplied bounds. The resource filter accepts a 24-character hexadecimal `resourceId`.

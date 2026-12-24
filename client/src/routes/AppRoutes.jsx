@@ -12,6 +12,7 @@ import Login from '../pages/Login'
 import Register from '../pages/Register'
 import Dashboard from '../pages/Dashboard'
 import AdminDashboard from '../pages/admin/AdminDashboard'
+import Reports from '../pages/admin/Reports'
 import ManageResources from '../pages/admin/ManageResources'
 import Unauthorized from '../pages/Unauthorized'
 
@@ -31,6 +32,7 @@ export default function AppRoutes() {
         <Route path="/resources/:id" element={<ResourceDetails />} />
         <Route path="/bookings" element={<MyBookings />} />
         <Route element={<AdminRoute />}>
+          <Route path="/admin/reports" element={<Reports />} />
           <Route path="/admin/bookings" element={<ManageBookings />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/resources" element={<ManageResources />} />

@@ -34,6 +34,11 @@ test('registration validates, reveals password and sends only signup fields', as
 test('login failure and recovery', async () => {
   api.get.mockRejectedValueOnce(anonymous)
   api.post.mockRejectedValueOnce(anonymous).mockResolvedValueOnce({ data: { data: { name: 'Alex', role: 'admin' } } })
+  api.get.mockResolvedValueOnce({ data: { data: {
+    totalUsers: 8, resources: { total: 9, active: 6, inactive: 3 },
+    bookings: { total: 0, upcoming: 0, ongoing: 0, completed: 0, cancelled: 0 },
+    recent: [], upcomingReservations: [], categories: [], activity: [], topResources: []
+  } } })
   open('/login')
   await userEvent.type(await screen.findByLabelText('Email'), 'a@example.org')
   await userEvent.type(screen.getByLabelText('Password'), 'sample pass')
@@ -42,4 +47,5 @@ test('login failure and recovery', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect')
   await userEvent.click(submit)
   expect(await screen.findByRole('heading', { name: 'Admin dashboard' })).toBeVisible()
+  expect(await screen.findByText('No bookings yet.')).toBeVisible()
 })

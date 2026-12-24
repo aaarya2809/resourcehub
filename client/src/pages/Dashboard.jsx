@@ -1,26 +1,27 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { useResources } from '../hooks/useResources'
+import { useDashboard } from '../hooks/useDashboard'
+import SummaryCards from '../components/dashboard/SummaryCards'
+import ReservationList from '../components/dashboard/ReservationList'
+import LoadState from '../components/dashboard/LoadState'
 
-function Total({ status }) {
-  const { data, loading, retry, error } = useResources({ status, limit: 1 })
-  return <div className="panel">
-    <p>{status === 'active' ? 'Active resources' : 'Inactive resources'}</p>
-    {loading ? 'Loading…' : error ? <button onClick={retry}>Retry</button> :
-      <strong className="text-4xl text-indigo-700">{data.total}</strong>}
-  </div>
-}
-
-export default function Dashboard({ admin = false }) {
+export default function Dashboard() {
   const { user } = useAuth()
+  const state = useDashboard('me')
+  const { data } = state
   return <>
-    <h1>{admin ? 'Admin dashboard' : 'Dashboard'}</h1>
+    <h1>Dashboard</h1>
     <p>Welcome, {user.name}.</p>
-    <div className="grid sm:grid-cols-2 gap-4">
-      <Total status="active" />
-      {user.role === 'admin' && <Total status="inactive" />}
+    <div className="flex flex-wrap gap-4 items-center">
+      <Link className="primary" to="/resources">Book a Resource</Link>
+      <Link to="/resources">Browse Resources</Link>
+      <Link to="/bookings">My Bookings</Link>
     </div>
-    <Link className="primary inline-block" to="/resources">Browse resources</Link>
-    <p className="text-slate-600">Booking and reporting are planned for a future release.</p>
+    <p>Choose a resource first, then select a booking time.</p>
+    {!data ? <LoadState {...state} /> : <>
+      <SummaryCards bookings={data.bookings} extra={{ 'Active resources': data.activeResources }} />
+      <ReservationList title="Next reservation" asOf={data.asOf} rows={data.nextReservation ? [data.nextReservation] : []} />
+      <ReservationList title="Recent activity" asOf={data.asOf} rows={data.recent} empty="Choose a resource to make your first booking." />
+    </>}
   </>
 }

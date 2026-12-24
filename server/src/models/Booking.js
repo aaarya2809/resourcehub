@@ -13,6 +13,8 @@ const schema = new mongoose.Schema({
 
 schema.index({ resource: 1, status: 1, startAt: 1, endAt: 1 })
 schema.index({ user: 1, startAt: -1, _id: -1 })
+schema.index({ startAt: 1, _id: 1 })
+schema.index({ createdAt: -1, _id: -1 })
 
 export function bookingModel(connection) {
   return connection.models.Booking || connection.model('Booking', schema)

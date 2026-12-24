@@ -1,5 +1,13 @@
 # ResourceHub
 
+## Phase 6 dashboards and reports
+
+Members open **Dashboard** at `/dashboard` for personal counts, the next reservation and recent bookings. **Browse Resources** and **Book a Resource** both start with resource selection. Choose a resource to open its booking form. **My Bookings** opens personal history.
+
+Administrators use `/admin/dashboard` for account and inventory totals, reservation lists and four charts covering daily creations, booking status, categories and top resources. Shortcuts lead to **Manage Resources**, **Manage Bookings** and **Reports**. At `/admin/reports`, apply an IST start-date range and optional resource ID. Export CSV uses the applied filters across all pages.
+
+The React views use credentialed Axios requests with cancellation. Express authenticates the session, checks administrator access and runs connection-scoped MongoDB aggregations. See [API contracts](docs/API.md), [verification](docs/TESTING.md) and [limitations](docs/KNOWN_LIMITATIONS.md).
+
 ## Phase 5 bookings
 
 Phase 5 is complete. The developer reported 64/64 automated tests passing on a MacBook and completed manual browser testing. See [verification results](docs/TESTING.md) and [known limitations](docs/KNOWN_LIMITATIONS.md).
@@ -30,7 +38,7 @@ The backend production and frontend audits reported zero vulnerabilities. Two mo
 
 With the client on port 5173 and API on 5001, sign in and open **Resources**. Enter a name or location fragment, choose a category, exact location or minimum capacity and select **Apply filters**. Open a card by name. **Back to resources** restores the page and filters. Active means published. Select **Book** to reserve an active resource. Reporting remains deferred.
 
-Administrators can use **Manage Resources** to add or edit records, enter amenities one per line and confirm activation or deactivation. The catalogue shows only active records for both roles. Dashboard counts come from the filtered API.
+Administrators can use **Manage Resources** to add or edit records, enter amenities one per line and confirm activation or deactivation. The catalogue shows only active records for both roles. Dashboard counts come from the dashboard API.
 
 ### Optional fictional samples
 

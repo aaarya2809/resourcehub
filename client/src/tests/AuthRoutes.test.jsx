@@ -9,7 +9,11 @@ vi.mock('../services/api', () => ({ default: {
   get: vi.fn(), post: vi.fn(), interceptors: { response: { use: vi.fn(), eject: vi.fn() } }
 } }))
 const anonymous = { response: { status: 401 } }
-const counts = (_, { params }) => Promise.resolve({ data: { data: { total: params.status === 'active' ? 16 : 2 } } })
+const counts = async () => ({ data: { data: {
+  activeResources: 16, totalUsers: 7, resources: { active: 16, inactive: 2, total: 18 },
+  bookings: { total: 0, upcoming: 0, ongoing: 0, completed: 0, cancelled: 0 },
+  recent: [], upcomingReservations: [], categories: [], topResources: [], activity: []
+} } })
 const open = path => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
 
 const restored = role => ({ data: { data: { name: 'Alex', role } } })
@@ -27,6 +31,11 @@ test('guest booking route requires login', async () => {
   api.get.mockRejectedValueOnce(anonymous)
   open('/resources/'+ 'a'.repeat(24) +'/book')
   expect(await screen.findByRole('heading')).toHaveTextContent('Sign in')
+})
+test('member cannot open reports directly', async () => {
+  api.get.mockResolvedValueOnce(restored('user'))
+  open('/admin/reports')
+  expect(await screen.findByText('Access denied')).toBeVisible()
 })
 test('member cannot manage bookings', async () => {
   api.get.mockResolvedValueOnce(restored('user'))
@@ -62,13 +71,14 @@ test('restores admin and keeps identity until successful logout', async () => {
   api.get.mockResolvedValueOnce(restored('admin')).mockImplementation(counts)
   api.post.mockRejectedValueOnce(Error()).mockResolvedValueOnce({})
   open('/admin/dashboard')
-  expect(await screen.findByRole('heading')).toHaveTextContent('Admin dashboard')
+  expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Admin dashboard')
   expect(await screen.findByText('16')).toBeVisible()
   expect(await screen.findByText('2')).toBeVisible()
-  expect(screen.getByText('Manage Resources')).toHaveAttribute('href', '/admin/resources')
+  expect(screen.getAllByText('Manage Resources')[0]).toHaveAttribute('href', '/admin/resources')
+  expect(screen.getAllByText('Reports')).toHaveLength(2)
   await userEvent.click(screen.getByText('Sign out'))
   expect(await screen.findByText('Sign out failed. Try again.')).toBeInTheDocument()
-  expect(screen.getByRole('heading')).toHaveTextContent('Admin dashboard')
+  expect(screen.getByRole('heading', {level:1})).toHaveTextContent('Admin dashboard')
   await userEvent.click(screen.getByText('Sign out'))
   expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible()
 })
